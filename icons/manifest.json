@@ -1,0 +1,13 @@
+{
+  "name": "Mon Semestre — Personnel",
+  "short_name": "Mon Semestre",
+  "description": "Mon application personnelle pour suivre mes matières, examens et révisions — Semestre 5 & 6, 2026/2027",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4f46e5",
+  "theme_color": "#4f46e5",
+  "lang": "fr"
+  // On enlève les icons pour l'instant
+}
