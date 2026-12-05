@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>Mon Semestre — Mon application personnelle</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--indigo:#4f46e5;--bg:#f4f5fb;--card:#fff;--ink:#1a1d2e;--muted:#6b7280;--line:#e5e7eb;--radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:17px}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+.appbar{position:sticky;top:0;z-index:40;background:#4f46e5;color:#fff;padding:14px 16px;text-align:center}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+.btn{background:#4f46e5;color:#fff;border:0;border-radius:14px;padding:14px;width:100%;font-weight:900;margin-top:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #e5e7eb;z-index:50}
+.nav-btn{background:none;border:0;font-weight:900;color:#6b7280;font-size:1.2rem}
+.nav-btn.active{color:#4f46e5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="appbar">🎓 Mon Semestre</div>
+<div class="wrap">
+  <!-- ACCUEIL -->
+  <div id="view-home" class="view active">
+    <div class="card">
+      <h2>Bonjour 👋</h2>
+      <p class="muted">Semestre 5 & 6 • 2026/2027</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+        <button class="btn" onclick="goView('matieres')">📚 Matières</button>
+        <button class="btn" onclick="goView('examens')">📝 Examens</button>
+        <button class="btn" onclick="goView('revisions')">🗓️ Révisions</button>
+        <button class="btn" style="background:#1a1d2e" onclick="goView('bilan')">📊 Bilan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATIÈRES (S5) -->
+  <div id="view-matieres" class="view hidden">
+    <h2 style="margin:4px 0 10px">📚 Semestre 5</h2>
+    <div id="subjectsList"></div>
+    <button class="btn" onclick="goView('home')">← Retour</button>
+  </div>
+
+  <!-- EXAMENS -->
+  <div id="view-examens" class="view hidden">
+    <h2 style="margin:4px 0 10px">📝 Examens</h2>
+    <div id="examsList"></div>
+    <button class="btn" onclick="goView('home')">← Retour</button>
+  </div>
+
+  <!-- RÉVISIONS -->
+  <div id="view-revisions" class="view hidden">
+    <h2 style="margin:4px 0 10px">🗓️ Révisions</h2>
+    <div id="revisionsList"></div>
+    <button class="btn" onclick="goView('home')">← Retour</button>
+  </div>
+
+  <!-- BILAN -->
+  <div id="view-bilan" class="view hidden">
+    <h2 style="margin:4px 0 10px">📊 Bilan</h2>
+    <div id="bilanContent">Chargement...</div>
+    <button class="btn" onclick="goView('home')">← Retour</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="goView('home')">🏠</button>
+  <button class="nav-btn" onclick="goView('matieres')">📚</button>
+  <button class="nav-btn" onclick="goView('examens')">📝</button>
+  <button class="nav-btn" onclick="goView('revisions')">🗓️</button>
+  <button class="nav-btn" onclick="goView('bilan')">📊</button>
+</nav>
+
+<script>
+const LS_KEY='suiviSemestre_v2';
+const todayStr=()=>new Date().toISOString().slice(0,10);
+// DONNÉES PRÉ-REMPLIES (S5 & S6)
+const defaultData={semester:'5',subjects:[
+  {id:'s1',name:'Comptabilité des Sociétés',sem:'5',ue:6,ressenti:'moyen',cm:true,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s2',name:'Fiscalité I : Introduction',sem:'5',ue:6,ressenti:'bon',cm:true,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s3',name:'Ethique en GRH',sem:'5',ue:6,ressenti:'bon',cm:true,td:true,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s4',name:'Administration du Personnel',sem:'5',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s5',name:'Commerce International',sem:'5',ue:6,ressenti:'mauvais',cm:true,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s6',name:'Economie du Développement',sem:'5',ue:6,ressenti:'mauvais',cm:true,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s7',name:'Anglais III',sem:'5',ue:5,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s8',name:'Méthodologie du Business Plan',sem:'5',ue:5,ressenti:'bon',cm:true,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s9',name:'Management Interculturel',sem:'5',ue:5,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s10',name:'E-Marketing',sem:'5',ue:4,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s11',name:'Econométrie I',sem:'5',ue:4,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s12',name:'Logiciel Stata I',sem:'5',ue:3,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  // S6
+  {id:'s13',name:'Comptabilité Analytique',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s14',name:'Comptabilité Privée IV',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s15',name:'Analyse Financière',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s16',name:'Recherche Opérationnelle',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s17',name:'Finance International',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s18',name:'Histoire de la Gestion',sem:'6',ue:6,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s19',name:'Logiciel Spécialisés : SAARI I',sem:'6',ue:5,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s20',name:'Projet de Création d\'Entreprise',sem:'6',ue:5,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s21',name:'Conférences III',sem:'6',ue:5,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s22',name:'Responsabilité Sociétaire des Entreprises',sem:'6',ue:4,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s23',name:'Droit IV : Droit du Travail',sem:'6',ue:4,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s24',name:'Gestion de la Relation Client',sem:'6',ue:3,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''},
+  {id:'s25',name:'Anglais IV',sem:'6',ue:3,ressenti:'';cm:false,td:false,revision:false,devoir:false,examen:false,note:null,dateExamen:''}
+],revisions:[],journal:[],snapshots:[]};
+let state=JSON.parse(localStorage.getItem(LS_KEY))||defaultData;
+function save(){ localStorage.setItem(LS_KEY,JSON.stringify(state)); }
+function scoped(){ return state.subjects.filter(s=>s.sem===state.semester); }
+function goView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='home'&&b.dataset.view===undefined)));
+}
+function renderSubjects(){
+  const list=scoped();
+  const el=document.getElementById('subjectsList');
+  el.innerHTML=list.map(s=>`<div class="card"><b>${s.name}</b><br><span style="font-size:.9rem;color:#6b7280">UE ${s.ue} • Ressenti: ${s.ressenti||'—'}</span><div style="margin-top:8px"><button class="btn" style="background:#10b981;font-size:.9rem" onclick="alert('Coché : ${s.name}')">${s.cm?'✓ CM':''}${s.td?' ✓ TD':''}</button></div></div>`).join('');
+}
+function renderExams(){
+  const list=scoped().filter(s=>s.dateExamen);
+  const el=document.getElementById('examsList');
+  el.innerHTML=list.length?list.map(s=>`<div class="card"><b>${s.name}</b><br><span style="font-size:.9rem;color:#6b7280">${s.dateExamen} • UE ${s.ue}</span></div>`).join(''):'<p style="color:#6b7280">Aucun examen.</p>';
+}
+function renderRevisions(){
+  const el=document.getElementById('revisionsList');
+  el.innerHTML='<p style="color:#6b7280">Aucune révision pour le moment.</p>';
+}
+function renderBilan(){
+  const list=scoped();
+  const avg=list.reduce((a,s)=>a+(s.note||0),0)/list.length;
+  document.getElementById('bilanContent').innerHTML=`<h3>Moyenne : ${avg.toFixed(1)}/20</h3><p style="color:#6b7280">Progression : ${list.filter(s=>s.cm||s.td).length}/${list.length} matières commencées.</p>`;
+}
+function renderAll(){ renderSubjects(); renderExams(); renderRevisions(); renderBilan(); }
+function setSem(sem){ state.semester=sem; save(); renderAll(); }
+document.getElementById('tabS5').onclick=()=>setSem('5');
+document.getElementById('tabS6').onclick=()=>setSem('6');
+renderAll();
+</script>
+</body>
+</html>
